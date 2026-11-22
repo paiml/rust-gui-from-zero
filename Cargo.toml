@@ -45,14 +45,14 @@ must_use_candidate = "allow"
 
 [workspace.dependencies]
 contracts = { path = "crates/contracts", version = "0.1.0" }
-iced = "0.10"
+iced = "0.14"
 fltk = "=1.4.36"
 gtk = { version = "0.8.2", package = "gtk4", features = ["v4_6"] }
 relm4 = { version = "0.8.1", default-features = false, features = ["macros"] }
-eframe = "0.22.0"
+eframe = "0.35"
 rand = "0.8.5"
 serde = { version = "1.0", features = ["derive"] }
-serde_yaml = "0.9"
+serde-saphyr = "2.2"
 
 [profile.release]
 lto = true

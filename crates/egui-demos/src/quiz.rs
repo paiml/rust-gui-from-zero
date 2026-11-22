@@ -129,7 +129,7 @@ impl QuizGame {
 pub fn load_questions(path: impl AsRef<Path>) -> io::Result<Vec<Question>> {
     let file = File::open(path)?;
     let reader = BufReader::new(file);
-    serde_yaml::from_reader(reader).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
+    serde_saphyr::from_reader(reader).map_err(|e| io::Error::new(io::ErrorKind::InvalidData, e))
 }
 
 /// Per-step transition validator extracted for testability.

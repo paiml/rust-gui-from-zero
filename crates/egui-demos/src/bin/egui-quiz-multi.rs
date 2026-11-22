@@ -37,8 +37,8 @@ impl QuizApp {
 }
 
 impl eframe::App for QuizApp {
-    fn update(&mut self, ctx: &egui::Context, _frame: &mut eframe::Frame) {
-        egui::CentralPanel::default().show(ctx, |ui| {
+    fn ui(&mut self, ui: &mut egui::Ui, _frame: &mut eframe::Frame) {
+        egui::CentralPanel::default().show(ui, |ui| {
             if self.game.is_game_over() {
                 ui.heading("Game Over!");
                 ui.label(format!(
@@ -76,11 +76,11 @@ impl eframe::App for QuizApp {
                 self.timer = Instant::now();
             }
         });
-        ctx.request_repaint();
+        ui.ctx().request_repaint();
     }
 }
 
-fn main() -> eframe::Result<()> {
+fn main() -> eframe::Result {
     assert_invariant!(QUIZ_CONTRACT_HOLDS, check_quiz_invariants().is_ok());
     let args: Vec<String> = env::args().collect();
     let quiz_file = args
@@ -92,6 +92,6 @@ fn main() -> eframe::Result<()> {
     eframe::run_native(
         "Quiz",
         native_options,
-        Box::new(move |_cc| Box::new(QuizApp::new(questions, quiz_file))),
+        Box::new(move |_cc| Ok(Box::new(QuizApp::new(questions, quiz_file)))),
     )
 }

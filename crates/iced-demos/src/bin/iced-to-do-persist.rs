@@ -5,65 +5,46 @@
 
 use contracts::assert_invariant;
 use iced::widget::{button, checkbox, column, row, text_input};
-use iced::{Alignment, Element, Sandbox, Settings};
+use iced::{Alignment, Element};
 use iced_demos::todo_persist::{check_save_load_roundtrip, Message, PersistentTodoList};
 
-struct PersistView {
-    state: PersistentTodoList,
+fn update(state: &mut PersistentTodoList, message: Message) {
+    let _ = state.apply(message);
 }
 
-impl Sandbox for PersistView {
-    type Message = Message;
+fn view(state: &PersistentTodoList) -> Element<'_, Message> {
+    let input = text_input("New todo...", &state.new_todo)
+        .on_input(Message::InputChanged)
+        .on_submit(Message::AddTodo);
+    let add_button = button("Add").on_press(Message::AddTodo);
+    let save_button = button("Save").on_press(Message::SaveTodos);
+    let load_button = button("Load").on_press(Message::LoadTodos);
 
-    fn new() -> Self {
-        Self {
-            state: PersistentTodoList::new(),
-        }
-    }
+    let todos = state
+        .todos
+        .iter()
+        .enumerate()
+        .fold(column![].spacing(10), |col, (i, todo)| {
+            col.push(
+                row![
+                    checkbox(todo.completed)
+                        .label(&todo.description)
+                        .on_toggle(move |_| Message::ToggleTodo(i)),
+                    button("Delete").on_press(Message::DeleteTodo(i))
+                ]
+                .spacing(20)
+                .align_y(Alignment::Center),
+            )
+        });
 
-    fn title(&self) -> String {
-        String::from("Iced Todo List (Persistent)")
-    }
-
-    fn update(&mut self, message: Message) {
-        let _ = self.state.apply(message);
-    }
-
-    fn view(&self) -> Element<'_, Message> {
-        let input = text_input("New todo...", &self.state.new_todo)
-            .on_input(Message::InputChanged)
-            .on_submit(Message::AddTodo);
-        let add_button = button("Add").on_press(Message::AddTodo);
-        let save_button = button("Save").on_press(Message::SaveTodos);
-        let load_button = button("Load").on_press(Message::LoadTodos);
-
-        let todos =
-            self.state
-                .todos
-                .iter()
-                .enumerate()
-                .fold(column![].spacing(10), |col, (i, todo)| {
-                    col.push(
-                        row![
-                            checkbox(&todo.description, todo.completed, move |_| {
-                                Message::ToggleTodo(i)
-                            }),
-                            button("Delete").on_press(Message::DeleteTodo(i))
-                        ]
-                        .spacing(20)
-                        .align_items(Alignment::Center),
-                    )
-                });
-
-        column![
-            row![input, add_button].spacing(10),
-            row![save_button, load_button].spacing(10),
-            todos,
-        ]
-        .padding(20)
-        .spacing(20)
-        .into()
-    }
+    column![
+        row![input, add_button].spacing(10),
+        row![save_button, load_button].spacing(10),
+        todos,
+    ]
+    .padding(20)
+    .spacing(20)
+    .into()
 }
 
 fn main() -> iced::Result {
@@ -73,5 +54,7 @@ fn main() -> iced::Result {
         check_save_load_roundtrip(&tmp).is_ok()
     );
     let _ = std::fs::remove_file(&tmp);
-    PersistView::run(Settings::default())
+    iced::application(PersistentTodoList::new, update, view)
+        .title("Iced Todo List (Persistent)")
+        .run()
 }

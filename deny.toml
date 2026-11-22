@@ -32,10 +32,10 @@ allow = [
 confidence-threshold = 0.8
 
 [[licenses.exceptions]]
-# Egui's font assets ship under the Ubuntu Font License, which has no
-# SPDX identifier. Scope the exception strictly to `epaint`.
-allow = ["LicenseRef-UFL-1.0"]
-crate = "epaint"
+# Egui's font assets ship under the Ubuntu Font License.
+# Scope the exception strictly to `epaint_default_fonts`.
+allow = ["Ubuntu-font-1.0"]
+crate = "epaint_default_fonts"
 
 [bans]
 multiple-versions = "allow"

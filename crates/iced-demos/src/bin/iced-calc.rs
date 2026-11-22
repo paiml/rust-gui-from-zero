@@ -7,74 +7,51 @@
 
 use contracts::assert_invariant;
 use iced::widget::{button, container, text, text_input, Column, Row};
-use iced::{Alignment, Color, Element, Length, Sandbox, Settings};
+use iced::{Alignment, Color, Element, Length};
 use iced_demos::calculator::{
     check_calculate_no_op_when_no_operation, Calculator, Message, Operation,
 };
 
-struct CalcView {
-    state: Calculator,
+fn update(state: &mut Calculator, message: Message) {
+    let _ = state.apply(message);
 }
 
-impl Sandbox for CalcView {
-    type Message = Message;
+fn view(state: &Calculator) -> Element<'_, Message> {
+    let subtotal = container(
+        text(format!("Subtotal: {}", state.display))
+            .size(24)
+            .color(Color::from([0.5, 0.5, 0.5])),
+    )
+    .padding(10);
 
-    fn new() -> Self {
-        Self {
-            state: Calculator::new(),
-        }
-    }
+    let input = text_input("Enter a number", &state.current_value)
+        .on_input(Message::InputNumber)
+        .padding(10)
+        .size(20)
+        .width(Length::Fixed(150.0));
 
-    fn title(&self) -> String {
-        String::from("Simple Calculator")
-    }
+    let buttons = Row::new()
+        .spacing(10)
+        .push(button("+").on_press(Message::Operation(Operation::Add)))
+        .push(button("-").on_press(Message::Operation(Operation::Subtract)))
+        .push(button("*").on_press(Message::Operation(Operation::Multiply)))
+        .push(button("/").on_press(Message::Operation(Operation::Divide)));
 
-    fn update(&mut self, message: Message) {
-        let _ = self.state.apply(message);
-    }
+    let controls = Row::new()
+        .spacing(10)
+        .push(button("Calculate").on_press(Message::Calculate))
+        .push(button("Clear").on_press(Message::Clear));
 
-    fn view(&self) -> Element<'_, Message> {
-        let subtotal = container(
-            text(format!("Subtotal: {}", self.state.display))
-                .size(24)
-                .style(Color::from([0.5, 0.5, 0.5])),
-        )
-        .padding(10);
+    let content = Column::new()
+        .padding(20)
+        .spacing(20)
+        .align_x(Alignment::Center)
+        .push(subtotal)
+        .push(input)
+        .push(buttons)
+        .push(controls);
 
-        let input = text_input("Enter a number", &self.state.current_value)
-            .on_input(Message::InputNumber)
-            .padding(10)
-            .size(20)
-            .width(Length::Fixed(150.0));
-
-        let buttons = Row::new()
-            .spacing(10)
-            .push(button("+").on_press(Message::Operation(Operation::Add)))
-            .push(button("-").on_press(Message::Operation(Operation::Subtract)))
-            .push(button("*").on_press(Message::Operation(Operation::Multiply)))
-            .push(button("/").on_press(Message::Operation(Operation::Divide)));
-
-        let controls = Row::new()
-            .spacing(10)
-            .push(button("Calculate").on_press(Message::Calculate))
-            .push(button("Clear").on_press(Message::Clear));
-
-        let content = Column::new()
-            .padding(20)
-            .spacing(20)
-            .align_items(Alignment::Center)
-            .push(subtotal)
-            .push(input)
-            .push(buttons)
-            .push(controls);
-
-        container(content)
-            .width(Length::Fill)
-            .height(Length::Fill)
-            .center_x()
-            .center_y()
-            .into()
-    }
+    container(content).center(Length::Fill).into()
 }
 
 fn main() -> iced::Result {
@@ -82,5 +59,7 @@ fn main() -> iced::Result {
         CALC_CONTRACT_HOLDS,
         check_calculate_no_op_when_no_operation().is_ok()
     );
-    CalcView::run(Settings::default())
+    iced::application(Calculator::new, update, view)
+        .title("Simple Calculator")
+        .run()
 }
