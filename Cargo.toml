@@ -45,11 +45,11 @@ must_use_candidate = "allow"
 
 [workspace.dependencies]
 contracts = { path = "crates/contracts", version = "0.1.0" }
-iced = "0.14"
+iced = { version = "0.14", default-features = false, features = ["wgpu", "tiny-skia", "crisp", "web-colors", "thread-pool", "x11"] }
 fltk = "=1.4.36"
 gtk = { version = "0.8.2", package = "gtk4", features = ["v4_6"] }
 relm4 = { version = "0.8.1", default-features = false, features = ["macros"] }
-eframe = "0.35"
+eframe = { version = "0.35", default-features = false, features = ["default_fonts", "wgpu", "x11", "wayland"] }
 rand = "0.8.5"
 serde = { version = "1.0", features = ["derive"] }
 serde-saphyr = "2.2"
