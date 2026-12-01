@@ -5,7 +5,7 @@
 [![Rust](https://img.shields.io/badge/rust-1.93%2B-orange.svg)](https://www.rust-lang.org)
 [![Coverage](https://img.shields.io/badge/coverage-100%25-brightgreen.svg)](#quality-gates)
 
-![Side-by-side Rust GUI demos: iced todo, fltk calculator, gtk4 password generator, relm4 Simon Says, egui counter](assets/hero.svg)
+![Side-by-side Rust GUI demos: iced todo, fltk pong, gtk4 password generator, relm4 Simon Says, egui quiz](assets/hero.svg)
 
 Side-by-side Rust GUI demos across **iced**, **fltk**, **gtk4**, **relm4**,
 and **egui** — each with a provable contract on its core state machine,
@@ -34,8 +34,8 @@ cargo build --workspace
 Each demo binary is in its own crate under `crates/<framework>-demos/src/bin/`:
 
 ```bash
-# Egui — counter demo
-cargo run -p egui-demos --bin egui-counter
+# Egui — quiz demo
+cargo run -p egui-demos --bin egui-quiz
 
 # GTK4 — random password generator
 cargo run -p gtk-demos --bin gtk-random-password-step4-strength
@@ -44,10 +44,10 @@ cargo run -p gtk-demos --bin gtk-random-password-step4-strength
 cargo run -p relm4-demos --bin relm4-simon-game
 
 # Iced — todo list
-cargo run -p iced-demos --bin iced-todo
+cargo run -p iced-demos --bin iced-to-do
 
-# FLTK — calculator
-cargo run -p fltk-demos --bin fltk-calculator
+# FLTK — pong
+cargo run -p fltk-demos --bin fltk-pong
 ```
 
 Run `cargo run -p <crate> --bin` with no name to see the binaries each
